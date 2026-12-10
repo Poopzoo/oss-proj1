@@ -5,12 +5,13 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    ATTACK_SPEED, ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
 
 SPAWN_ENEMY = pygame.USEREVENT + 1  # "적을 하나 만들 때가 됐다"는 타이머 이벤트
+AUTO_FIRE = pygame.USEREVENT + 2 # contribute 1 / 자동공격 타이머 이벤트
 
 
 def load_high_score():
@@ -37,6 +38,7 @@ class Game:
         self.font = pygame.font.Font(None, 32)
         self.big_font = pygame.font.Font(None, 72)
         pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
+        pygame.time.set_timer(AUTO_FIRE, ATTACK_SPEED)  # contribute 1 / 자동공격 타이머 시작
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
         self.hud_shade = pygame.Surface((WIDTH, 44), pygame.SRCALPHA)
@@ -70,13 +72,16 @@ class Game:
                 enemy = Enemy()
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
+
+            # contribute 1 / AUTO_FIRE 이벤트 발생 시 bullet을 생성하여 발사
+            elif event.type == AUTO_FIRE and not self.game_over:
+                bullet = self.player.shoot()
+                self.bullets.add(bullet)
+                self.all_sprites.add(bullet)
+
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
-                elif event.key == pygame.K_SPACE and not self.game_over:
-                    bullet = self.player.shoot()
-                    self.bullets.add(bullet)
-                    self.all_sprites.add(bullet)
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
 
@@ -152,7 +157,7 @@ class Game:
         self.screen.blit(self.dark_shade, (0, 0))
         self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 150))
         self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 270)))
-        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "R : Restart", "ESC : Quit")
+        controls = ("LEFT / RIGHT : Move", "R : Restart", "ESC : Quit")
         for i, line in enumerate(controls):
             self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
         if pygame.time.get_ticks() // 500 % 2 == 0:  # 0.5초마다 깜빡임
