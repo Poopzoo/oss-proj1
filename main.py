@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ATTACK_SPEED, ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    AUTO_FIRE_MS, ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -38,7 +38,7 @@ class Game:
         self.font = pygame.font.Font(None, 32)
         self.big_font = pygame.font.Font(None, 72)
         pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
-        pygame.time.set_timer(AUTO_FIRE, ATTACK_SPEED)  # contribute 1 / 자동공격 타이머 시작
+        pygame.time.set_timer(AUTO_FIRE, AUTO_FIRE_MS)  # contribute 1 / 자동공격 타이머 시작
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
         self.hud_shade = pygame.Surface((WIDTH, 44), pygame.SRCALPHA)
