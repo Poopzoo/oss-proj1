@@ -8,7 +8,8 @@ from settings import (
     ASSET_DIR, WIDTH, HEIGHT,
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
-    PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
+    PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX, ENEMY_HP,
+    GREEN, RED,
 )
 
 _image_cache = {}
@@ -96,6 +97,18 @@ class Enemy(pygame.sprite.Sprite):
         x = random.randint(0, WIDTH - self.image.get_width())
         self.rect = self.image.get_rect(bottomleft=(x, 0))
         self.speed = random.randint(ENEMY_SPEED_MIN, ENEMY_SPEED_MAX)
+        self.hp = ENEMY_HP
 
     def update(self):
         self.rect.y += self.speed
+
+    # contribute 2: 적 체력바 그리기
+    def draw_hp_bar(self, screen):
+        """피격된 적 위에 남은 체력은 초록색, 잃은 체력은 빨간색으로 표시한다."""
+        if not 0 < self.hp < ENEMY_HP:
+            return
+
+        bar = pygame.Rect(self.rect.left, max(0, self.rect.top - 8), self.rect.width, 5)
+        pygame.draw.rect(screen, RED, bar)
+        bar.width = round(bar.width * self.hp / ENEMY_HP)
+        pygame.draw.rect(screen, GREEN, bar)
