@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    AUTO_FIRE_MS, ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,AUTO_FIRE_MS,BULLET_ATK_DMG,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -107,8 +107,13 @@ class Game:
         self.bullets.update()
         self.enemies.update()
 
-        hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
-        self.score += len(hits) * SCORE_PER_ENEMY
+        # contribute 2: 적 체력
+        hits = pygame.sprite.groupcollide(self.enemies, self.bullets, False, True)
+        for enemy, bullets in hits.items():
+            enemy.hp -= len(bullets) * BULLET_ATK_DMG
+            if enemy.hp <= 0:
+                enemy.kill()
+                self.score += SCORE_PER_ENEMY
 
         crashed = pygame.sprite.spritecollide(self.player, self.enemies, True)
         self.lives -= len(crashed)
@@ -142,6 +147,8 @@ class Game:
             pygame.display.flip()
             return
         self.all_sprites.draw(self.screen)
+        for enemy in self.enemies:
+            enemy.draw_hp_bar(self.screen)
         if self.game_over:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
